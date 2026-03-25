@@ -1,0 +1,163 @@
+#!/bin/bash
+
+############################################################################################################
+#
+#           this bash script is broken into 2 sections currently, utils functions and the main function
+#		when I refer to a section I mean a segment of functions
+#		I do not consider global variables or global logic to be sections
+#
+#		Sections are noted by double wide ######### banners, logic secgments are noted by single wide
+#           ............................................
+#           . Definitions
+#           . 	global_debug        # debug level for print funcs
+#           ............................................
+#           . Utils functions
+#           . -- green_echo  # for readable messages
+#           . -- red_echo    # for error messages
+#           . -- print_usage
+#           ............................................
+#           . main function
+#           ............................................
+#           . exit logic
+#           ............................................
+############################################################################################################
+
+
+############################################################################################################
+#
+#			DEFINITIONS
+#
+#############################################################################################################
+
+# Debug Macros
+
+global_debug=0
+DEBUG_BELOW_LEVEL=27
+
+# Print colors
+
+RED="\033[0;31m"
+GREEN="\033[0;32m"
+BLACK="\033[0m"
+
+
+############################################################################################################
+############################################################################################################
+#
+#
+#			UTILS FUNCTIONS SECTION
+#
+#
+############################################################################################################
+#############################################################################################################
+
+
+check_dbg_level() {            # Check debug level, if above return true else return false 
+	debug_lvl=$1
+	
+	# if the debug level of the print message is in the acceptable range return true, else return false
+	if [[ $debug_lvl -le $global_debug ]]; then
+		return 0
+	else
+		return $DEBUG_BELOW_LEVEL
+	fi
+}
+
+debug_level_test() {
+	
+	broken="if you can read this your debug level is probably broken"
+
+	green_echo "[$1] green_echo debug test $broken" 999
+	red_echo "[$1] red_echo debug test $broken" 999
+}
+
+
+#
+# Show content in green, use instead of echo please.
+#
+green_echo() {		# can be with or without debug level
+			# Usage: green_echo "Message" [debug level]
+
+	if [[ "x$2" != "x" ]]; then
+   		check_dbg_level $2 || return 0 # exit if debug level is insufficient
+	fi
+
+    if [ "$1" = "-n" ]; then echo -en $GREEN$2$BLACK; else echo -e $GREEN$1$BLACK; fi
+}
+
+#
+# Show content in red, use instead of echo please.
+#
+red_echo() {		# can be with or without debug level
+                        # Usage: green_echo "Message" [debug level]
+	
+	if [[ "x$2" != "x" ]]; then
+		check_dbg_level $2 || return 0 # exit if debug level is insufficient
+	fi 
+
+    RED="\033[0;31m"
+    BLACK="\033[0m"
+    if [ "$1" = "-n" ]; then echo -en $RED$2$BLACK; else echo -e $RED$1$BLACK; fi
+}
+
+
+print_usage() {
+	green_echo "Usage: ${0##*/}"
+
+}
+
+
+############################################################################################################
+############################################################################################################
+#
+#
+#			MAIN FUNCTIONS SECTION
+#
+#
+############################################################################################################
+############################################################################################################
+ 
+
+main() {
+	
+	debug_level_test	
+
+	while [[ $# -gt 0 ]]; do
+		case $1 in
+			--verbose|-v)
+				echo Verbose
+				;;
+
+			--help|-h)
+				print_usage
+				;;
+
+			--debug|-d)
+
+				shift 1
+				echo "Debug level $1"
+				[[ "$1" =~ ^[0-9]+$ ]] || (red_echo "not a number" && print_usage)
+				;;
+
+			*)
+				echo unk
+				;;
+		esac
+
+		shift 1 # iterate thru all options
+
+
+	done
+
+}
+
+
+############################################################################################################
+#
+#			EXIT LOGIC
+#
+############################################################################################################
+
+# allows the program to exit with the exit code of main
+main "$@"
+exit $?
